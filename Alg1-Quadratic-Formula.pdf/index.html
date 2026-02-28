@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Alg1-Quadratic-Formula.pdf</title>
+    <link rel="icon" type="image/x-icon" href="https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png">
+    <!-- Load PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+      * { margin: 0px; padding: 0px; }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+        background-color: #525659;
+        overflow-y: auto;
+      }
+      #pdf-container {
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+      }
+      #frame {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+        display: none;
+      }
+      canvas {
+        margin: 20px 0;
+        background: white;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      }
+      #hide-btn {
+        position: fixed;
+        top: 10px;
+        right: 20px; /* Moved to corner to not block PDF */
+        cursor: pointer;
+        z-index: 10;
+        padding: 10px 20px;
+        background: #333;
+        color: white;
+        border: none;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="hide-btn" style="display: none;">Switch back to PDF!</button>
+    
+    <iframe id="frame" src=""></iframe>
+    <div id="pdf-container"></div>
+
+    <script>
+      const correctPassword = "S1lv3r!";
+      const secretWord = "minecraft";
+      // Note: External PDFs often block scripts. Use a local path or a CORS proxy if it fails.
+      const pdfURL = "./worksheet.pdf";
+      let siteURL = "";
+
+      let buffer = "";
+      const frame = document.getElementById("frame");
+      const hideBtn = document.getElementById("hide-btn");
+      const pdfContainer = document.getElementById("pdf-container");
+
+      // --- PDF.js Logic ---
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      async function loadPDF(url) {
+        try {
+          const loadingTask = pdfjsLib.getDocument(url);
+          const pdf = await loadingTask.promise;
+
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const scale = 1.5;
+            const viewport = page.getViewport({ scale });
+
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            pdfContainer.appendChild(canvas);
+
+            await page.render({
+              canvasContext: context,
+              viewport: viewport
+            }).promise;
+          }
+        } catch (error) {
+          console.error("PDF Loading Error:", error);
+          pdfContainer.innerHTML = `<p style="color:white; margin-top:50px;">Failed to load PDF. This is likely a CORS block. Download the PDF and host it locally.</p>`;
+        }
+      }
+
+      loadPDF(pdfURL);
+
+      // --- Switch Logic ---
+      function hide() {
+        frame.style.display = "none";
+        frame.src = ""; 
+        pdfContainer.style.display = "flex";
+        hideBtn.style.display = "none";
+        buffer = "";
+      }
+
+      function showGame() {
+        pdfContainer.style.display = "none";
+        frame.style.display = "block";
+        frame.src = siteURL;
+        hideBtn.style.display = "block";
+        frame.focus();
+      }
+
+      document.addEventListener("keydown", (e) => {
+
+        if (e.altKey || e.metaKey || e.key.length !== 1) return;
+        
+        buffer += e.key.toLowerCase();
+        if (buffer.length > secretWord.length) buffer = buffer.slice(-secretWord.length);
+
+        if (buffer === secretWord) {
+          const userInput = prompt("Enter the password:");
+          if (userInput === correctPassword) {
+            alert("The owners of this site are not liable for any actions commited by its users. We do not condone any negative activities. Use at your own risk!")
+            let mode = "blank";
+            while (mode != "" && mode != "l" && mode != "b")
+              mode = prompt('[L]auncher or in [B]rowser (1.8.8). (Default: "In Browser")').toLowerCase()
+              if (mode == "l") {
+                  siteURL = "https://webmc.xyz";
+              } else if (mode == "b" || mode == "") {
+                  siteURL = "https://eaglercraft1-8.github.io/";
+              } else {
+                  alert("Invalid answer!");
+              }
+              showGame();
+          }
+          buffer = "";
+        }
+      });
+
+      hideBtn.addEventListener("click", hide);
+    </script>
+  </body>
+</html>
