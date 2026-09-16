@@ -127,16 +127,8 @@
           if (userInput === correctPassword) {
             alert("The owners of this site are not liable for any actions commited by its users. We do not condone any negative activities. Use at your own risk!")
             let mode = "blank";
-            while (mode != "" && mode != "l" && mode != "b")
-              mode = prompt('[L]auncher or in [B]rowser (1.8.8). (Default: "In Browser")').toLowerCase()
-              if (mode == "l") {
-                  siteURL = "https://webmc.xyz";
-              } else if (mode == "b" || mode == "") {
-                  siteURL = "https://eaglercraft1-8.github.io/";
-              } else {
-                  alert("Invalid answer!");
-              }
-              showGame();
+            siteURL = "https://eaglercraft.dev/";
+            showGame();
           }
           buffer = "";
         }
